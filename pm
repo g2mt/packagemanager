@@ -215,7 +215,10 @@ class Package:
             return
         for f in self.cached_versions.installed_files:
             if os.path.exists(f):
-                shutil.rmtree(pkg_dir)
+                try:
+                    shutil.rmtree(pkg_dir)
+                except:
+                    pass
         self.cached_versions.installed = None
         self.cached_versions.installed_files = []
 
@@ -569,9 +572,21 @@ class Manager:
         self,
         repo: str,
         re_pattern: Optional[str] = None,
+        *,
         api_url: str = "https://api.github.com",
+        all_releases: bool = False,
     ) -> str:
-        """Return the latest release version tag from *repo* (optionally matching *re_pattern*, returning the 1st matched regex group if provided)."""
+        """Return the latest release version tag from *repo* (optionally matching *re_pattern*, returning the 1st matched regex group if provided); with *all_releases* scan the full release list for the latest (or 1st *re_pattern* match)."""
+        if all_releases:
+            data = json.loads(self.dl_text(f"{api_url}/repos/{repo}/releases"))
+            if re_pattern is None:
+                return data[0].get("tag_name", "")
+            for release in data:
+                tag = release.get("tag_name", "")
+                match = re.search(re_pattern, tag)
+                if match and match.groups():
+                    return match.group(1)
+            raise RuntimeError(f"no release matches pattern '{re_pattern}'")
         data = json.loads(self.dl_text(f"{api_url}/repos/{repo}/releases/latest"))
         tag = data.get("tag_name", "")
         if re_pattern is None:
