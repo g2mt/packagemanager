@@ -35,7 +35,7 @@ complete -c pm -n '__fish_seen_subcommand_from install' -l force-version -r -d '
 # update options
 complete -c pm -n '__fish_seen_subcommand_from update' -a '(__pm_packages)' -d 'Package'
 complete -c pm -n '__fish_seen_subcommand_from update' -s t -l tag -d 'Filter by tag' -r
-complete -c pm -n '__fish_seen_subcommand_from update' -l installed -d 'Only update installed packages'
+complete -c pm -n '__fish_seen_subcommand_from update' -l all -d 'Update all packages, not only those that are currently installed'
 
 # list options
 complete -c pm -n '__fish_seen_subcommand_from list' -l installed -d 'Only show installed packages'

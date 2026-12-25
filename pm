@@ -827,7 +827,7 @@ def run_update(
     *,
     packages: List[str],
     tags: Optional[List[str]] = None,
-    filter_installed: bool = False,
+    update_all: bool = False,
 ) -> None:
     target_names = list(packages if packages else m._packages.keys())
 
@@ -845,7 +845,7 @@ def run_update(
         pkg = m._packages[name]
         if tags and not any(t in pkg.tags for t in tags):
             continue
-        if filter_installed and pkg.cached_versions.installed is None:
+        if not update_all and pkg.cached_versions.installed is None:
             continue
         new_ver = pkg._get_current_version()
         if new_ver is not None:
@@ -1045,9 +1045,9 @@ def main() -> None:
         help="Filter by tag (may be specified multiple times)",
     )
     parser_update.add_argument(
-        "--installed",
+        "--all",
         action="store_true",
-        help="Only update packages that are currently installed",
+        help="Update all packages, not only those that are currently installed",
     )
 
     parser_list = subparsers.add_parser("list", help="List all packages with versions")
@@ -1144,9 +1144,7 @@ def main() -> None:
             force_version=args.force_version,
         )
     elif args.subcommand == "update":
-        run_update(
-            packages=args.packages, tags=args.tags, filter_installed=args.installed
-        )
+        run_update(packages=args.packages, tags=args.tags, update_all=args.all)
     elif args.subcommand == "list":
         filter_installed = None
         if args.installed:
